@@ -1,0 +1,55 @@
+name: Package Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          components: rustfmt
+      - run: sudo apt update && sudo apt install pkg-config p7zip-full -y
+      - run: cargo build --release
+      - run: |
+          mkdir iba-terminal
+          cp ./target/release/iba-terminal ./iba-terminal
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iba-terminal-linux
+          path: iba-terminal
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          components: rustfmt
+      - run: cargo build --release
+      - run: |
+          mkdir iba-terminal
+          Copy-Item .\target\release\iba-terminal.exe .\iba-terminal\
+        shell: pwsh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iba-terminal-windows
+          path: iba-terminal
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          components: rustfmt
+      - run: cargo build --release --target aarch64-apple-darwin
+      - run: |
+          mkdir iba-terminal
+          cp ./target/aarch64-apple-darwin/release/iba-terminal ./iba-terminal/iba-terminal
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iba-terminal-macos
+          path: iba-terminal
